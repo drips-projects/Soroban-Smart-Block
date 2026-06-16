@@ -114,7 +114,7 @@ function tryDecode(b64: string): { tree: TreeNode; label: string } | { error: st
               }
               return { operation: name };
             }),
-          } as TreeNode;
+          } as unknown as TreeNode;
         }
         const tx = env.value().tx ? env.value().tx() : (env as any).v0?.().tx?.();
         const ops = (tx as any).operations?.() ?? [];
@@ -132,7 +132,7 @@ function tryDecode(b64: string): { tree: TreeNode; label: string } | { error: st
             }
             return { operation: name };
           }),
-        } as TreeNode;
+        } as unknown as TreeNode;
       },
     },
     { label: "ScVal",            fn: () => scValToTree(xdr.ScVal.fromXDR(trimmed, "base64")) },

@@ -130,6 +130,7 @@ impl ExplorerContract {
 
     /// Submit a decoded event (called by the off-chain indexer via a trusted tx).
     /// The indexer decodes raw XDR and calls this to persist a human-readable record.
+    #[allow(clippy::too_many_arguments)]
     pub fn submit_event(
         env: Env,
         caller: Address,

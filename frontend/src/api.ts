@@ -273,7 +273,7 @@ export interface RwaMetadata {
 }
 
 export interface NetworkStatus {
-  network: string;
+  network: "mainnet" | "testnet" | "futurenet";
   deployed: boolean;
   wasmHash?: string;
   balance?: string;
@@ -286,13 +286,40 @@ export interface NetworkComparisonResult {
   hasVersionMismatch: boolean;
 }
 
-export interface GraphNode { id: string; label: string; type: string; }
+export interface GraphNode {
+  id: string;
+  label: string;
+  type: "contract" | "wallet";
+}
 
-export interface GraphEdge { source: string; target: string; label?: string; amount?: string; }
+export interface GraphEdge {
+  source: string;
+  target: string;
+  label?: string;
+  amount?: string;
+}
 
 export interface AddressGraphData {
   nodes: GraphNode[];
   edges: GraphEdge[];
+}
+
+export interface QuorumFreezeStatus {
+  is_frozen: boolean;
+  ledger?: number;
+  tx_hash?: string;
+  frozen_ids: string[];
+}
+
+export interface SpecFunction {
+  name: string;
+  outputs?: string[];
+  mutates?: boolean;
+}
+
+export interface FullSpec {
+  types: SpecType[];
+  functions: SpecFunction[];
 }
 
 export const api = {
@@ -313,6 +340,8 @@ export const api = {
   roles:    (id: string)      => get<PrivilegedRole[]>(`/contracts/${id}/roles`),
   networkComparison: (id: string) => get<NetworkComparisonResult>(`/contracts/${id}/network-comparison`),
   addressGraph:      (id: string) => get<AddressGraphData>(`/contracts/${id}/address-graph`),
+  quorumFreeze:      (id: string) => get<QuorumFreezeStatus>(`/contracts/${id}/quorum-freeze`),
+  specFull:          (id: string) => get<FullSpec>(`/contracts/${id}/spec-full`),
 
   // Issue #117: sub-invocations for a transaction
   subInvocations: (txHash: string) => get<SubInvocation[]>(`/transactions/${txHash}/sub-invocations`),
@@ -367,9 +396,4 @@ export const api = {
   // Issue #142: global contract dependency graph
   contractGraph: (limit = 500) => get<ContractGraphData>(`/contract-graph?limit=${limit}`),
 
-  // Issue #172: CAP-0077 quorum freeze status
-  quorumFreeze: (id: string) => get<{ is_frozen: boolean; ledger: number; tx_hash: string; frozen_ids: string[] }>(`/contracts/${id}/quorum-freeze`),
-
-  // Full contract spec (functions + custom types)
-  specFull: (id: string) => get<{ functions: { name: string; outputs?: string[] }[]; types: SpecType[] }>(`/contracts/${id}/spec-full`),
 };

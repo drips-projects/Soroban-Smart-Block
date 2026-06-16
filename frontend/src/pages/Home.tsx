@@ -20,7 +20,7 @@ export default function Home() {
   const [fnFilter, setFnFilter] = useState("");
   const [page, setPage] = useState(1);
   const [txType, setTxType] = useState<TxType>("all");
-
+  const [, setLiveCount] = useState(0);
   const queryClient = useQueryClient();
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["events", fnFilter, page, txType],

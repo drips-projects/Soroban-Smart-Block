@@ -127,7 +127,10 @@ function toScVal(value: unknown, type: string, typeIndex: TypeIndex): xdr.ScVal 
   if (t === "bool") return nativeToScVal(value === true || str === "true", { type: "bool" });
   if (t === "string") return nativeToScVal(str, { type: "string" });
   if (t === "symbol") return xdr.ScVal.scvSymbol(str);
-  if (t === "bytes") return nativeToScVal(Buffer.from(str, "hex"), { type: "bytes" });
+  if (t === "bytes") {
+    const bytes = new Uint8Array((str.match(/.{1,2}/g) ?? []).map(b => parseInt(b, 16)));
+    return nativeToScVal(bytes, { type: "bytes" });
+  }
 
   return nativeToScVal(str, { type: "string" });
 }
